@@ -1,4 +1,4 @@
-module github.com/Qiuxile/Tr
+module github.com/Qiuxile/Tra
 
 go 1.26.0
 

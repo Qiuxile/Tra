@@ -1,17 +1,17 @@
-# Tr
+# Tra
 
 > 一个简单、快速的终端 AI 翻译工具。**CLI + TUI** 双形态，纯 Go，无桌面/Web 依赖。
 >
 > 翻译只走 AI 后端：默认使用智谱 BigModel（GLM-5.3-Flash）的 OpenAI 兼容接口，填入默认 key 后开箱即用；也可以切换到 DeepSeek、OpenAI 或任意兼容服务。
 
 ```console
-$ tr "Hello, world!"
+$ tra "Hello, world!"
 你好，世界！
 
-$ tr 你好 -> en
+$ tra 你好 -> en
 Hello
 
-$ tr
+$ tra
 ╭ 原文 (en) ─────────╮ ╭ 译文 (zh) ── · 在线 AI ╮
 │ hello world        │ │ 你好，世界              │
 ╰────────────────────╯ ╰────────────────────────╯
@@ -49,17 +49,19 @@ $ tr
 
 ```bash
 # 需要 Go 1.26+
-go build -trimpath -ldflags "-s -w" -o tr .
+make build          # 产物：bin/tra（Windows 为 bin/tra.exe）
+# 不使用 make 时：
+go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
 ```
 
-Windows 下产物为 `tr.exe`。也可以使用仓库里的 `Output/Tr.exe`，或用 `setup.iss` 生成安装包。
+Linux / macOS 下运行 `./bin/tra`，Windows 下运行 `bin\tra.exe`。也可以 `make install` 安装到 `$(PREFIX)/bin`（默认 `/usr/local/bin`）。
 
 ### 2. 直接翻译
 
 ```bash
-tr "Hello, world!"        # 英 → 中
-tr 你好 -> en              # 自动识别源语言，译成英文，仅本次生效
-tr                        # 无参数：进入交互式 TUI
+tra "Hello, world!"        # 英 → 中
+tra 你好 -> en              # 自动识别源语言，译成英文，仅本次生效
+tra                        # 无参数：进入交互式 TUI
 ```
 
 默认后端是智谱 BigModel 的 OpenAI 兼容接口（`glm-5.3-flash`），需要 API key。key 可以来自内置默认 key、`config.json` 或环境变量；详见[默认 AI 接口](#默认-ai-接口)。
@@ -69,12 +71,12 @@ tr                        # 无参数：进入交互式 TUI
 发布版可以内置默认 key，源码构建默认不带 key，需要先配置：
 
 ```bash
-tr config                          # 交互式向导（推荐）
+tra config                          # 交互式向导（推荐）
 # 或直接设置
-tr config set api_key sk-xxxxxxxxxxxxxxxx
+tra config set api_key sk-xxxxxxxxxxxxxxxx
 ```
 
-`tr config` 会依次引导选择服务商、填写地址/模型/key、设置语言；key 输入框使用密码模式，不会明文回显。
+`tra config` 会依次引导选择服务商、填写地址/模型/key、设置语言；key 输入框使用密码模式，不会明文回显。
 
 默认地址已经是智谱 BigModel：
 
@@ -86,15 +88,15 @@ glm-5.3-flash
 如果要换服务商：
 
 ```bash
-tr config set ai_base_url https://api.deepseek.com/v1
-tr config set ai_model deepseek-flash
-tr config set api_key sk-xxxxxxxxxxxxxxxx
+tra config set ai_base_url https://api.deepseek.com/v1
+tra config set ai_model deepseek-flash
+tra config set api_key sk-xxxxxxxxxxxxxxxx
 ```
 
 或者用环境变量，不把密钥写进配置文件：
 
 ```bash
-TR_API_KEY=sk-xxx tr "hello world"
+TRA_API_KEY=sk-xxx tra "hello world"
 ```
 
 优先级：环境变量 > 配置文件 > 内置默认 key。内置默认 key 只用于开箱即用，建议发布时通过 ldflags 注入，而不是提交明文。
@@ -105,7 +107,7 @@ TR_API_KEY=sk-xxx tr "hello world"
 
 - **纯 AI 翻译** — 翻译统一走 OpenAI 兼容接口，默认智谱 BigModel（GLM-5.3-Flash）。
 - **开箱即用** — 内置默认 key（发布时注入）或用户 key 均可；无 key 时可用 `-o` 离线。
-- **配置向导** — `tr config` 分步引导选择服务商、填写 key、设置语言。
+- **配置向导** — `tra config` 分步引导选择服务商、填写 key、设置语言。
 - **CLI 友好** — 输出干净，适合管道、脚本和 `$(...)`；支持 stdin。
 - **TUI** — 左右布局、多行输入、译文滚动、语言切换、内建系统命令行。
 - **文件翻译** — 按行分块、保留缩进/BOM/CRLF，可输出到终端、文件或目录。
@@ -123,33 +125,46 @@ TR_API_KEY=sk-xxx tr "hello world"
 ### 从源码
 
 ```bash
-git clone https://github.com/Qiuxile/Tr.git
-cd Tr
-go build -trimpath -ldflags "-s -w" -o tr .
+git clone https://github.com/Qiuxile/Tra.git
+cd Tra
+make build
 ```
+
+### Linux / macOS
+
+```bash
+# 安装到 /usr/local/bin
+sudo make install
+
+# 或者安装到用户目录（无需 sudo）
+make install PREFIX="$HOME/.local"
+
+# 只构建、不安装
+make build && ./bin/tra "Hello, world!"
+```
+
+发布页提供 `tra-linux-amd64`、`tra-linux-arm64`、`tra-darwin-amd64`、`tra-darwin-arm64` 的 tar.gz 包（内含 `tra`、`README.md`、`LICENSE`）以及 `checksums.txt`。打包后可执行文件名为 `tra`，解压后 `chmod +x tra`，放到 `PATH` 即可。
 
 ### `go install`
 
-发布 tag 包含当前模块路径后，可以：
-
 ```bash
-go install github.com/Qiuxile/Tr@latest
+go install github.com/Qiuxile/Tra/cmd/tra@latest
 ```
 
 ### Windows 安装包
 
-仓库里的 `setup.iss` 是 Inno Setup 脚本：
+仓库里的 `packaging/windows/setup.iss` 是 Inno Setup 脚本。先用 `make build-windows` 生成 `dist\Tra.exe`，再编译安装包：
 
 ```powershell
-go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tr/internal/tr.Version=2.2.1" -o Output\Tr.exe .
-iscc setup.iss
+make build-windows
+iscc packaging\windows\setup.iss
 ```
 
-产物为 `Output/Tr_v2.2.1_Setup.exe`，会把 `tr.exe` 安装到 `Program Files\Tr`，并按任务选择加入 `PATH`。
+产物为 `dist/Tra_v2.2.2_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。
 
 ### 加入 PATH
 
-把 `tr` / `tr.exe` 所在目录加入系统 `PATH`，即可在任意位置运行。
+把 `tra` / `tra.exe` 所在目录加入系统 `PATH`，即可在任意位置运行。
 
 ---
 
@@ -157,66 +172,66 @@ iscc setup.iss
 
 ```bash
 # 文本翻译（默认英 → 中）
-tr "Hello, world!"
+tra "Hello, world!"
 
 # 自动识别源语言 + 指定目标语言
-tr 你好 -> en
-tr "Hello world" -> 中文
-tr こんにちは -> zh
-tr hello -> nl                 # 任何 ISO 639-1 代码都可以尝试
+tra 你好 -> en
+tra "Hello world" -> 中文
+tra こんにちは -> zh
+tra hello -> nl                 # 任何 ISO 639-1 代码都可以尝试
 
 # 箭头语法是位置式的：内容 = 第一个参数，语言 = 箭头后的 token
-tr hello world -> zh           # 只翻译 "hello"
-tr "hello world" -> zh         # 翻译整句
-tr "你好"->en                  # 粘连写法也支持
+tra hello world -> zh           # 只翻译 "hello"
+tra "hello world" -> zh         # 翻译整句
+tra "你好"->en                  # 粘连写法也支持
 
 # 翻译文件
-tr -f README.md                # 打印到终端
-tr -f docs/en.md docs/zh.md    # 写入文件
-tr -f docs/en.md docs/zh/      # 写入目录（自动创建）
-tr -f docs/en.md -> ja         # 文件也支持箭头语法
+tra -f README.md                # 打印到终端
+tra -f docs/en.md docs/zh.md    # 写入文件
+tra -f docs/en.md docs/zh/      # 写入目录（自动创建）
+tra -f docs/en.md -> ja         # 文件也支持箭头语法
 
 # 管道
-echo "hello world" | tr
-echo "hello" | tr -> ja
-tr -> ja < input.txt
+echo "hello world" | tra
+echo "hello" | tra -> ja
+tra -> ja < input.txt
 
 # 离线模式
-tr -o "hello"
-tr -o -f docs/en.md
+tra -o "hello"
+tra -o -f docs/en.md
 
 # 配置
-tr config                      # 交互式配置向导
-tr config show
-tr config set target_lang ja
-tr config path
+tra config                      # 交互式配置向导
+tra config show
+tra config set target_lang ja
+tra config path
 
 # 缓存
-tr cache stats
-tr cache clear
+tra cache stats
+tra cache clear
 
 # 帮助 / 版本 / 关于
-tr -help
-tr -version
-tr -about
+tra -help
+tra -version
+tra -about
 ```
 
 ### 命令速查
 
 | 命令 | 说明 |
 |---|---|
-| `tr <文本>` | 翻译文本并输出到 stdout |
-| `tr <文本> -> <语言>` | 自动识别源语言，译成指定语言；只作用于本次执行 |
-| `tr` | 无参数且 stdin/stdout 都是终端 → TUI；stdin 是管道 → 翻译管道内容 |
-| `tr tui` | 显式启动 TUI |
-| `tr -f <文件> [输出]` | 翻译文件；省略输出打印到终端，给出路径则写入文件/目录 |
-| `tr -o` / `--offline` | 强制离线（缓存 + 内置词典，不联网） |
-| `tr config` | 打开交互式配置向导（服务商、URL、模型、key、语言） |
-| `tr config show\|set\|path` | 命令行查看/修改配置、打印配置文件路径 |
-| `tr cache stats\|clear` | 查看/清空翻译缓存 |
-| `tr -help` / `-version` / `-about` | 帮助 / 版本 / 关于 |
+| `tra <文本>` | 翻译文本并输出到 stdout |
+| `tra <文本> -> <语言>` | 自动识别源语言，译成指定语言；只作用于本次执行 |
+| `tra` | 无参数且 stdin/stdout 都是终端 → TUI；stdin 是管道 → 翻译管道内容 |
+| `tra tui` | 显式启动 TUI |
+| `tra -f <文件> [输出]` | 翻译文件；省略输出打印到终端，给出路径则写入文件/目录 |
+| `tra -o` / `--offline` | 强制离线（缓存 + 内置词典，不联网） |
+| `tra config` | 打开交互式配置向导（服务商、URL、模型、key、语言） |
+| `tra config show\|set\|path` | 命令行查看/修改配置、打印配置文件路径 |
+| `tra cache stats\|clear` | 查看/清空翻译缓存 |
+| `tra -help` / `-version` / `-about` | 帮助 / 版本 / 关于 |
 
-选项可以出现在任意位置，所以 `tr -f -o file.txt`、`tr -o -f file.txt` 都可以。
+选项可以出现在任意位置，所以 `tra -f -o file.txt`、`tra -o -f file.txt` 都可以。
 
 ### 退出码
 
@@ -226,23 +241,23 @@ tr -about
 | `1` | 运行时错误：翻译失败、网络/API 失败、文件读写失败、缓存/配置写入失败 |
 | `2` | 用法错误：未知选项、缺少参数、非法配置值 |
 
-文件翻译如果**部分块失败**，tr 会把失败块保留为原文、写入结果，然后以退出码 `1` 结束；这样脚本能发现“并非整篇都翻译成功”。
+文件翻译如果**部分块失败**，tra 会把失败块保留为原文、写入结果，然后以退出码 `1` 结束；这样脚本能发现“并非整篇都翻译成功”。
 
 ### 管道与 `--`
 
 ```bash
-echo "hello" | tr
-echo "hello" | tr -> zh
+echo "hello" | tra
+echo "hello" | tra -> zh
 ```
 
-`tr` 无参数时会读取 stdin；如果 stdin 和 stdout 都是终端，则进入 TUI。
+`tra` 无参数时会读取 stdin；如果 stdin 和 stdout 都是终端，则进入 TUI。
 
 `config`、`cache`、`tui` 是保留字。想翻译这些词本身，用 `--` 结束选项解析：
 
 ```bash
-tr -- config          # 翻译单词 "config"
-tr -- tui             # 翻译单词 "tui"
-tr -- -o              # 翻译字符串 "-o"
+tra -- config          # 翻译单词 "config"
+tra -- tui             # 翻译单词 "tui"
+tra -- -o              # 翻译字符串 "-o"
 ```
 
 `--` 之后的参数不再被当作选项或子命令。
@@ -263,41 +278,41 @@ api_key     = 空（源码构建；发布版可由 DefaultAPIKey 注入）
 
 ### 模型与参数
 
-- `glm-5.3-flash` 是当前低成本模型；也可以 `tr config set ai_model glm-5.3` 换旗舰。
-- GLM-5.3 / 5.3-Flash 强制开启思考，tr 会发送 `reasoning_effort: low`，尽量减少翻译时的推理开销。
+- `glm-5.3-flash` 是当前低成本模型；也可以 `tra config set ai_model glm-5.3` 换旗舰。
+- GLM-5.3 / 5.3-Flash 强制开启思考，tra 会发送 `reasoning_effort: low`，尽量减少翻译时的推理开销。
 - 单次 HTTP 超时 45 秒；429 / 5xx / 网络错误最多 2 次退避重试（`Retry-After` 会被遵守，最多等 10 秒）。
-- 免费/低价额度、模型可用性以智谱控制台为准；tr 不保证第三方服务可用性。
+- 免费/低价额度、模型可用性以智谱控制台为准；tra 不保证第三方服务可用性。
 - **不要向第三方接口发送密钥、隐私数据或机密文档。** 文本会离开本机。
 
 ### 内置默认 key
 
-[`DefaultAPIKey`](internal/tr/config.go) 是一个可注入的变量：
+[`DefaultAPIKey`](internal/tra/config.go) 是一个可注入的变量：
 
 ```bash
 go build -ldflags \
-  "-s -w -X github.com/Qiuxile/Tr/internal/tr.DefaultAPIKey=sk-..." \
-  -o tr .
+  "-s -w -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
+  -o bin/tra ./cmd/tra
 ```
 
 优先级：
 
 ```text
-TR_API_KEY / ZHIPU_API_KEY / GLM_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY
+TRA_API_KEY / ZHIPU_API_KEY / GLM_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY
   > config.json 中的 api_key
   > DefaultAPIKey
 ```
 
 如果三者都没有，默认 BigModel 地址会报“未配置 AI 密钥”；本地/ Pollinations 等免密钥地址除外。
 
-内置 key 不会写回 `config.json`；`tr config show` 会掩码显示。
+内置 key 不会写回 `config.json`；`tra config show` 会掩码显示。
 
 ### 示例
 
 ```bash
-tr "Hello, world!"
+tra "Hello, world!"
 # 你好，世界！
 
-tr 你好 -> en
+tra 你好 -> en
 # Hello
 ```
 
@@ -305,36 +320,36 @@ tr 你好 -> en
 
 ## 切换到自己的服务商
 
-tr 只要求服务实现 OpenAI 兼容的 `POST /chat/completions`（或完整 endpoint）。常见配置：
+tra 只要求服务实现 OpenAI 兼容的 `POST /chat/completions`（或完整 endpoint）。常见配置：
 
 ### DeepSeek
 
 ```bash
-tr config set ai_base_url https://api.deepseek.com/v1
-tr config set ai_model deepseek-flash
-tr config set api_key sk-xxxxxxxx
+tra config set ai_base_url https://api.deepseek.com/v1
+tra config set ai_model deepseek-flash
+tra config set api_key sk-xxxxxxxx
 ```
 
 DeepSeek 还支持思考模式（默认关闭，开启更费 token）：
 
 ```bash
-tr config set ai_thinking true
+tra config set ai_thinking true
 ```
 
 ### OpenAI
 
 ```bash
-tr config set ai_base_url https://api.openai.com/v1
-tr config set ai_model gpt-4o-mini
-tr config set api_key sk-xxxxxxxx
+tra config set ai_base_url https://api.openai.com/v1
+tra config set ai_model gpt-4o-mini
+tra config set api_key sk-xxxxxxxx
 ```
 
 ### 本地模型（Ollama 等）
 
 ```bash
-tr config set ai_base_url http://127.0.0.1:11434/v1
-tr config set ai_model qwen2.5:7b
-tr config set api_key ""
+tra config set ai_base_url http://127.0.0.1:11434/v1
+tra config set ai_model qwen2.5:7b
+tra config set api_key ""
 ```
 
 `localhost` / `127.0.0.1` / `::1` 被视为免密钥地址，适用于本地推理服务。
@@ -348,7 +363,7 @@ https://api.example.com/v1/chat/completions
 https://text.pollinations.ai/openai
 ```
 
-tr 会按以下规则补全：
+tra 会按以下规则补全：
 
 - 以 `/chat/completions` 结尾 → 原样使用
 - 以 `/openai` 结尾 → 原样使用（Pollinations）
@@ -360,7 +375,7 @@ tr 会按以下规则补全：
 支持以下环境变量，**优先级从高到低**：
 
 ```text
-TR_API_KEY
+TRA_API_KEY
 ZHIPU_API_KEY
 GLM_API_KEY
 DEEPSEEK_API_KEY
@@ -370,16 +385,16 @@ OPENAI_API_KEY
 环境变量会覆盖配置文件里的 `api_key`；环境变量中的密钥**不会被写回** `config.json`。
 
 ```bash
-TR_API_KEY=sk-xxx tr "hello"
-TR_API_KEY=sk-xxx tr config set target_lang ja   # 不会把 key 写进文件
+TRA_API_KEY=sk-xxx tra "hello"
+TRA_API_KEY=sk-xxx tra config set target_lang ja   # 不会把 key 写进文件
 ```
 
 也可以交互式输入，不进入 shell history：
 
 ```bash
-tr config set api_key
+tra config set api_key
 # 或
-tr config set api_key -
+tra config set api_key -
 ```
 
 ---
@@ -418,7 +433,7 @@ AI 后端（默认智谱 GLM-5.3-Flash / 可换 DeepSeek、OpenAI、本地模型
 - 单条原文或译文超过 32 KiB 不缓存；长文档按 1,500 字符分块缓存。
 - 写盘使用临时文件 + rename，进程中断不会留下半截 JSON。
 - 每次 CLI 结束、文件翻译结束、TUI 退出时统一 flush。
-- `tr cache stats` 查看条目数，`tr cache clear` 清空。
+- `tra cache stats` 查看条目数，`tra cache clear` 清空。
 
 ### 长文本
 
@@ -461,10 +476,10 @@ API 错误会尽量给出可操作的信息：
 ## 文件翻译
 
 ```bash
-tr -f <文件>              # 输出到 stdout
-tr -f <文件> <输出文件>    # 写入文件
-tr -f <文件> <输出目录>/   # 写入目录，沿用源文件名；目录会自动创建
-tr -f <文件> -> ja        # 指定目标语言
+tra -f <文件>              # 输出到 stdout
+tra -f <文件> <输出文件>    # 写入文件
+tra -f <文件> <输出目录>/   # 写入目录，沿用源文件名；目录会自动创建
+tra -f <文件> -> ja        # 指定目标语言
 ```
 
 处理规则：
@@ -485,10 +500,10 @@ tr -f <文件> -> ja        # 指定目标语言
 
 ## TUI 使用
 
-在交互式终端直接运行 `tr`，或显式：
+在交互式终端直接运行 `tra`，或显式：
 
 ```bash
-tr tui
+tra tui
 ```
 
 界面为左右布局：左侧原文，右侧译文。顶部显示语言对、在线/离线、翻译状态。
@@ -509,7 +524,7 @@ tr tui
 | `Ctrl+O` | 临时切换在线 / 离线 |
 | `Ctrl+Q` / `Ctrl+C` | 退出（系统命令行执行中时，`Ctrl+C` 先取消命令） |
 
-语言切换是会话级的，不会写配置文件。需要持久修改请用 `tr config set target_lang`。
+语言切换是会话级的，不会写配置文件。需要持久修改请用 `tra config set target_lang`。
 
 ### 系统命令行（`Esc`）
 
@@ -522,14 +537,15 @@ tr tui
 | `PgUp` / `PgDn` / `Home` / `End` | 滚动输出（保留最近 1,000 行） |
 | `Ctrl+L` | 清空整屏输出（历史保留） |
 | `Esc` | 输入非空时清空；输入为空时返回翻译界面 |
-| `Ctrl+C` | 执行中取消当前命令；空闲时退出 tr |
+| `Ctrl+C` | 执行中取消当前命令；空闲时退出 tra |
 
 保护措施：
 
 - 单条命令 30 秒超时；
 - 单条命令输出最多保留 1 MiB，超出会截断并提示；
 - 同一时间只允许执行一条命令；
-- 命令通过 `cmd /c`（Windows）或 `sh -c`（Unix）执行；
+- 命令通过 `$SHELL -c`（Unix，缺省 `sh`）或 `cmd /c`（Windows）执行；
+- 取消时终止整个进程组（Unix `kill -pgid`，Windows `taskkill /T`），避免留下子进程；
 - Windows 下先切到 UTF-8 代码页，常见中文输出不会乱码；
 - 命令输出会剥掉 ANSI 转义，避免破坏界面。
 
@@ -538,8 +554,8 @@ tr tui
 ## 离线翻译
 
 ```bash
-tr -o "hello"
-tr -o -f docs/en.md
+tra -o "hello"
+tra -o -f docs/en.md
 ```
 
 离线模式使用两层机制：
@@ -562,11 +578,13 @@ tr -o -f docs/en.md
 
 | 系统 | 路径 |
 |---|---|
-| Windows | `%APPDATA%\Tr\config.json` |
-| Linux | `~/.config/Tr/config.json` |
-| macOS | `~/Library/Application Support/Tr/config.json` |
+| Windows | `%APPDATA%\Tra\config.json` |
+| Linux | `~/.config/Tra/config.json` |
+| macOS | `~/Library/Application Support/Tra/config.json` |
 
 缓存文件与配置同目录：`cache.json`。
+
+> 更名前版本的配置目录不会自动迁移；如需保留配置与缓存，请把旧目录内容复制到上表对应目录。
 
 配置目录权限 `0700`，配置文件 `0600`（Unix；Windows 使用用户目录 ACL）。
 
@@ -585,18 +603,18 @@ tr -o -f docs/en.md
 ### 修改配置
 
 ```bash
-tr config                      # 交互式向导：选择服务商、填 key、语言
-tr config show
-tr config set target_lang ja
-tr config set source_lang auto
-tr config set ui_lang en
-tr config set ai_base_url https://api.deepseek.com/v1
-tr config set ai_model deepseek-flash
-tr config set api_key sk-xxxxxxxx
-tr config path
+tra config                      # 交互式向导：选择服务商、填 key、语言
+tra config show
+tra config set target_lang ja
+tra config set source_lang auto
+tra config set ui_lang en
+tra config set ai_base_url https://api.deepseek.com/v1
+tra config set ai_model deepseek-flash
+tra config set api_key sk-xxxxxxxx
+tra config path
 ```
 
-`tr config` 会进入一个分步向导：
+`tra config` 会进入一个分步向导：
 
 1. 选择服务商（智谱 GLM / DeepSeek / OpenAI / 本地模型 / 自定义）
 2. 填写 Base URL、模型、API Key（key 使用密码模式显示，留空保持已有）
@@ -605,7 +623,7 @@ tr config path
 
 快捷键：`↑/↓` 选择服务商，`Enter` 继续，`Tab` / `Shift+Tab` 切换字段，`Esc` 返回，`Ctrl+S` 保存，`Ctrl+K` 清除已保存的 key，`Ctrl+T` 切换思考模式，`Ctrl+Q` 取消。
 
-非交互环境（管道/CI）请使用 `tr config show|set|path`，不会启动 TUI。
+非交互环境（管道/CI）请使用 `tra config show|set|path`，不会启动 TUI。
 
 配置值会做校验：
 
@@ -621,8 +639,8 @@ tr config path
 ### 兼容旧写法
 
 ```bash
-tr -config show
-tr -config set target_lang ja
+tra -config show
+tra -config set target_lang ja
 ```
 
 ---
@@ -646,11 +664,11 @@ tr -config set target_lang ja
 中文、英文、日本語、한국어、korean、russian、Deutsch、español、繁體 …
 ```
 
-任意 ISO 639-1 代码都可以尝试（例如 `tr hello -> nl`），模型是否支持取决于后端。
+任意 ISO 639-1 代码都可以尝试（例如 `tra hello -> nl`），模型是否支持取决于后端。
 
 ### 自动检测
 
-`-> <语言>` 或 `source_lang=auto` 时，tr 按 Unicode 文字系统检测：
+`-> <语言>` 或 `source_lang=auto` 时，tra 按 Unicode 文字系统检测：
 
 - 含假名 → 日语
 - 汉字 → 中文
@@ -668,32 +686,49 @@ tr -config set target_lang ja
 ### 目录结构
 
 ```text
-main.go                    进程入口，调用 tr.Run(os.Args)
-internal/tr/
-  app.go                   CLI 分发、参数解析、config/cache 子命令、帮助输出
-  ai.go                    OpenAI 兼容后端、请求构造、重试、分块、清洗
-  translate.go             翻译链路、Options、错误分类、target 语义
-  cache.go                 LRU 缓存、模型作用域、原子落盘
-  file.go                  文件翻译、行对齐、BOM/CRLF、原子输出
-  config.go                配置读写、环境变量、权限、校验、默认 key
-  lang.go                  语言检测、代码/别名归一化、TUI 语言列表
-  dict.go / dict_en_zh.go  内置英中词典（离线模式）
-  tui.go                   bubbletea TUI、系统命令行
-  i18n.go                  中/英/日文案
-  fsutil.go                原子文件写入
-  *_test.go                单元测试
+cmd/tra/
+  main.go                  进程入口，调用 cli.Run(os.Args)
+  rsrc_windows_amd64.syso  Windows 图标资源（GOOS 文件名约束，不参与 Linux 链接）
+internal/
+  cli/
+    app.go                 参数解析、子命令分发、帮助/版本输出
+    app_test.go            箭头语法与分块测试
+    cli_test.go            CLI 端到端测试
+  tui/
+    tui.go                 翻译 TUI
+    config_tui.go          配置向导
+    shell_unix.go          $SHELL -c、进程组取消
+    shell_windows.go       cmd /c、taskkill /T
+    *_test.go              布局、快捷键、命令行走廊测试
+  tra/
+    ai.go                  OpenAI 兼容后端、请求构造、重试、分块、清洗
+    translate.go           翻译链路、Options、错误分类、target 语义
+    cache.go               LRU 缓存、模型作用域、原子落盘
+    file.go                文件翻译、行对齐、BOM/CRLF、原子输出
+    config.go              配置读写、环境变量、权限、校验、默认 key
+    lang.go                语言检测、代码/别名归一化、TUI 语言列表
+    dict.go / dict_en_zh.go  内置英中词典（离线模式）
+    i18n.go                中/英/日文案
+    fsutil.go              原子文件写入
+    text.go                ANSI 转义清洗
+    version.go             Version 变量（ldflags 注入）
+    *_test.go              单元测试
+packaging/windows/setup.iss  Inno Setup 安装包脚本
+docs/video/                  宣传片脚本、分镜与素材
+assets/                      图标等静态资源
+Makefile                     构建、测试、跨平台打包入口
 ```
 
 ### 数据流
 
 ```text
-Run(args)
-  ├─ LoadConfig()            只读文件，不创建
+cli.Run(args)
+  ├─ tra.LoadConfig()         只读文件，不创建
   ├─ parseArgs()             两遍式：先标志，再位置参数
   ├─ config/cache 子命令     直接返回
-  ├─ applyEnvAIKey()         环境变量覆盖
-  ├─ applyDefaultAIKey()     内置默认 key（如果未配置其他 key）
-  ├─ Translate()             缓存 → AI / 离线词典
+  ├─ tra.ApplyEnvAIKey()      环境变量覆盖
+  ├─ tra.ApplyDefaultAIKey()  内置默认 key（如果未配置其他 key）
+  ├─ tra.Translate()          缓存 → AI / 离线词典
   └─ print result            不额外加空行
 ```
 
@@ -703,8 +738,8 @@ Run(args)
 - `--` 之后全部按文本处理；
 - `-f` 只消费位置参数，不会把 `-o` 当成文件名；
 - `config show|set|path`、`cache clear|stats` 只在“看起来像子命令”时生效；
-- 裸 `tr config` 打开交互向导；`tr -- config` 才翻译单词 “config”；
-- `tui` 仅在它是唯一位置参数时作为命令；翻译单词 `tui` 用 `tr -- tui`。
+- 裸 `tra config` 打开交互向导；`tra -- config` 才翻译单词 “config”；
+- `tui` 仅在它是唯一位置参数时作为命令；翻译单词 `tui` 用 `tra -- tui`。
 
 ### 并发与性能
 
@@ -736,22 +771,27 @@ golang.org/x/term                终端检测与隐藏输入
 ### 构建
 
 ```bash
-go build -trimpath -ldflags "-s -w" -o tr .
+make build                 # bin/tra
+make build-windows         # dist/Tra.exe，供 Inno Setup 使用
+go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
 ```
 
 带版本信息与内置默认 key：
 
 ```bash
+make build VERSION=2.2.2
+# 或者手动指定 ldflags：
 go build -trimpath -ldflags \
-  "-s -w -X github.com/Qiuxile/Tr/internal/tr.Version=2.2.1 -X github.com/Qiuxile/Tr/internal/tr.DefaultAPIKey=sk-..." \
-  -o tr .
+  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.2 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
+  -o bin/tra ./cmd/tra
 ```
 
-`Version` 和 `DefaultAPIKey` 都是变量，所以可以这样注入；`tr -version`、`-about` 和安装包版本应保持一致。
+`Version` 和 `DefaultAPIKey` 都是变量，可以这样注入；`tra -version`、`-about` 和安装包版本应保持一致。`make build` 默认从 `git describe` 读取版本，工作区有改动时带 `-dirty` 后缀，可用 `VERSION=...` 覆盖。
 
 ### 测试
 
 ```bash
+make check          # gofmt 检查 + go vet + go test
 go test ./...
 go test -race ./...
 go vet ./...
@@ -760,28 +800,37 @@ gofmt -l .
 
 测试覆盖：
 
-- `app`：箭头语法、参数解析、`-f` 顺序、`--`、保留字
-- `ai`：endpoint 归一化、请求形状、温度、错误分类、429 重试、清洗
-- `cache`：LRU、模型隔离、大小上限、损坏备份、版本迁移
-- `config`：默认值、私密权限、环境变量不落盘、校验、损坏备份
-- `file`：尾空行、缩进、BOM/CRLF、致命错误中止
-- `lang` / `dict`：检测、别名、繁体、词典行为
+- `cli`：箭头语法、参数解析、`-f` 顺序、`--`、保留字
+- `tra/ai`：endpoint 归一化、请求形状、温度、错误分类、429 重试、清洗
+- `tra/cache`：LRU、模型隔离、大小上限、损坏备份、版本迁移
+- `tra/config`：默认值、私密权限、环境变量不落盘、校验、损坏备份
+- `tra/file`：尾空行、缩进、BOM/CRLF、致命错误中止
+- `tra/lang` / `tra/dict`：检测、别名、繁体、词典行为
 - `tui`：布局、焦点、快捷键、系统命令行、清屏、不写配置
 
 ### 交叉编译
 
 ```bash
-GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o tr-linux .
-GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o tr-macos .
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o tr.exe .
+make cross
+# dist/tra-linux-amd64、tra-linux-arm64、tra-darwin-amd64、tra-darwin-arm64、tra-windows-amd64.exe
 ```
+
+手动交叉编译时注意入口是 `./cmd/tra`：
+
+```bash
+GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/tra-linux ./cmd/tra
+GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/tra-macos ./cmd/tra
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/tra.exe ./cmd/tra
+```
+
+`cmd/tra/rsrc_windows_amd64.syso` 只会在 Windows 构建中链接，Linux/macOS 构建不会包含 Windows 资源，也不会触发 `missing .note.GNU-stack` 链接警告。
 
 ### 调试 AI 接口
 
 ```bash
-tr -version
-tr config show
-tr cache stats
+tra -version
+tra config show
+tra cache stats
 ```
 
 如果接口超时/429/402，先检查 key、余额和额度，或切到自己的服务商。想确认请求形状，可以用本地 mock 服务替换 `ai_base_url` 后观察请求体。
@@ -795,16 +844,17 @@ tr cache stats
 1. 构建：
 
 ```powershell
-go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tr/internal/tr.Version=2.2.1" -o Output\Tr.exe .
+make build-windows
+# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.2" -o dist\Tra.exe ./cmd/tra
 ```
 
 2. 用 Inno Setup 编译：
 
 ```powershell
-iscc setup.iss
+iscc packaging\windows\setup.iss
 ```
 
-`setup.iss` 已包含：
+`packaging/windows/setup.iss` 已包含：
 
 - UTF-8 BOM（保证中文任务描述不乱码）
 - 稳定 `AppId`（升级/卸载识别）
@@ -813,17 +863,39 @@ iscc setup.iss
 - x64 架构限制
 - 卸载时从 PATH 移除安装目录
 
+脚本中的相对路径以 `packaging/windows/` 为基准：二进制来自 `dist/Tra.exe`，图标来自 `assets/Tra.ico`，安装包输出到 `dist/`。
+
+### Linux / macOS 归档
+
+```bash
+make archives
+# dist/tra-linux-amd64.tar.gz、tra-linux-arm64.tar.gz、
+# tra-darwin-amd64.tar.gz、tra-darwin-arm64.tar.gz、
+# tra-windows-amd64.zip、checksums.txt
+```
+
+每个归档内含平台二进制 `tra`（Windows 为 `tra.exe`）、`README.md` 和 `LICENSE`。`checksums.txt` 是 SHA-256 校验和。
+
+### 发布
+
+推送 `v*` tag 会触发 `.github/workflows/release.yml`：运行测试、`make archives`，并用 `gh release create` 上传所有归档和校验和。
+
+```bash
+git tag v2.2.2
+git push origin v2.2.2
+```
+
 ### 发布检查清单
 
+- [ ] `make check` 通过
 - [ ] `go test -race ./...` 通过
-- [ ] `go vet ./...` 通过
-- [ ] `gofmt -l .` 无输出
-- [ ] `tr -version`、`setup.iss` 的 `AppVersion`、git tag 一致
+- [ ] `tra -version`、`packaging/windows/setup.iss` 的 `AppVersion`、git tag 一致
 - [ ] `README` 的默认 API / 配置表已更新
 - [ ] `LICENSE` 与 `app.license` 都是 Apache-2.0
 - [ ] Windows 安装包用 `iscc` 实际编译过
+- [ ] Linux / macOS 二进制与归档在干净环境解压后可直接运行
 - [ ] 默认接口和自带 key 两条路径都手测过
-- [ ] 不把 `Output/*.exe`、缓存、密钥提交进仓库
+- [ ] 不把 `dist/`、`Output/`、缓存、密钥提交进仓库
 
 ---
 
@@ -831,7 +903,7 @@ iscc setup.iss
 
 **第一次运行很慢 / 429 / 超时**
 
-默认 BigModel 接口的额度/限流以控制台为准；tr 会做最多 2 次退避重试。仍失败时：
+默认 BigModel 接口的额度/限流以控制台为准；tra 会做最多 2 次退避重试。仍失败时：
 
 1. 等几分钟再试；
 2. 配置自己的服务商（见[切换到自己的服务商](#切换到自己的服务商)）；
@@ -842,9 +914,9 @@ iscc setup.iss
 说明 `ai_base_url` 是非免费、非 localhost 的地址，且没有配置 key。运行：
 
 ```bash
-tr config set api_key sk-xxxxxxxx
+tra config set api_key sk-xxxxxxxx
 # 或
-TR_API_KEY=sk-xxxx tr "..."
+TRA_API_KEY=sk-xxxx tra "..."
 ```
 
 **HTTP 401 / 402**
@@ -858,7 +930,7 @@ TR_API_KEY=sk-xxxx tr "..."
 
 **翻译结果和原文一样**
 
-很可能是命中了缓存（缓存是刻意设计）。用 `tr cache clear` 清空，或修改原文。切换模型后不会命中旧缓存，因为缓存按 `ai_base_url + ai_model` 隔离。若 AI 直接回显原文，tr 会报错而不是把原文当译文返回。
+很可能是命中了缓存（缓存是刻意设计）。用 `tra cache clear` 清空，或修改原文。切换模型后不会命中旧缓存，因为缓存按 `ai_base_url + ai_model` 隔离。若 AI 直接回显原文，tra 会报错而不是把原文当译文返回。
 
 **文件翻译部分内容没变**
 
@@ -866,15 +938,15 @@ TR_API_KEY=sk-xxxx tr "..."
 
 **文件报“不是有效的 UTF-8”**
 
-tr 只处理 UTF-8 文本。请先转码（例如 `iconv -f gbk -t utf-8`），再翻译。
+tra 只处理 UTF-8 文本。请先转码（例如 `iconv -f gbk -t utf-8`），再翻译。
 
 **想看当前配置**
 
-`tr config` 会打开交互式配置向导；查看当前值请用 `tr config show`。翻译单词 “config” 用 `tr -- config`。
+`tra config` 会打开交互式配置向导；查看当前值请用 `tra config show`。翻译单词 “config” 用 `tra -- config`。
 
-**`tr tui` 和翻译单词 “tui”**
+**`tra tui` 和翻译单词 “tui”**
 
-`tr tui` 是显式启动 TUI；翻译单词请用 `tr -- tui`。
+`tra tui` 是显式启动 TUI；翻译单词请用 `tra -- tui`。
 
 **TUI 快捷键没反应**
 
@@ -882,15 +954,15 @@ tr 只处理 UTF-8 文本。请先转码（例如 `iconv -f gbk -t utf-8`），�
 
 **Windows 系统命令行中文乱码**
 
-tr 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该程序自己的参数里指定编码。
+tra 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该程序自己的参数里指定编码。
 
 **配置/缓存在哪，怎么清**
 
-- Windows：`%APPDATA%\Tr\`
-- Linux：`~/.config/Tr/`
-- macOS：`~/Library/Application Support/Tr/`
+- Windows：`%APPDATA%\Tra\`
+- Linux：`~/.config/Tra/`
+- macOS：`~/Library/Application Support/Tra/`
 - `config.json` = 配置；`cache.json` = 缓存
-- `tr cache clear` 清空缓存；删除文件也可以
+- `tra cache clear` 清空缓存；删除文件也可以
 
 **能不能当库用 / 有没有 HTTP API**
 
@@ -902,11 +974,11 @@ tr 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该程
 
 - **默认 AI 接口会把文本发送到第三方（智谱 BigModel）。** 不要翻译密钥、密码、个人隐私、未公开代码或机密文档。
 - 使用自己的服务商时，数据同样会发送到该服务商；请阅读其隐私政策。
-- `api_key` 存在本地配置文件（Unix `0600`）或环境变量中；`tr config show` 会掩码。
+- `api_key` 存在本地配置文件（Unix `0600`）或环境变量中；`tra config show` 会掩码。
 - 环境变量和内置默认 key 不会写回配置文件。
-- `tr config set api_key` 不带值时会隐藏输入，避免进入 shell history。
+- `tra config set api_key` 不带值时会隐藏输入，避免进入 shell history。
 - `ai_base_url` 若是 `http://`（非 localhost），密钥会以明文经过网络；建议使用 HTTPS。
-- 缓存文件包含原文和译文，可能有敏感内容；共享机器上请定期 `tr cache clear`。
+- 缓存文件包含原文和译文，可能有敏感内容；共享机器上请定期 `tra cache clear`。
 - TUI 系统命令行会执行你输入的系统命令，请只运行可信命令。
 - 内置 `DefaultAPIKey` 会编进可执行文件，能被提取；它的用途是开箱即用，不适合存放高价值长期密钥。
 
@@ -914,8 +986,9 @@ tr 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该程
 
 ## 历史
 
-- **v2.2.1** — 新增 `tr config` 分步配置向导：服务商预设、Base URL/模型/key 引导输入、密钥密码模式、已有 key 保留/清除、源/目标/界面语言设置、保存前校验；修复 `tr config` 与配置子命令的分发。
-- **v2.2.0** — 翻译统一为 AI 后端；默认智谱 BigModel GLM-5.3-Flash，支持内置默认 key；新增 `cache` 子命令、隐藏密钥输入、环境变量覆盖；修复文件翻译缩进/尾空行/请求放大、CLI 多余空行、`-f -o` 解析、缓存 LRU/模型隔离/原子写、TUI 进度污染与 shell 输出上限；模块路径改为 `github.com/Qiuxile/Tr`；补充大量测试与安装包元数据。
+- **v2.2.2** — 项目更名为 **Tra**：命令改为 `tra`，模块路径 `github.com/Qiuxile/Tra`，配置目录改为 `Tra`，环境变量改为 `TRA_API_KEY`；目录重构为 `cmd/tra` + `internal/{cli,tui,tra}`；Linux 适配（`$SHELL`、进程组取消、路径语义）；新增 `Makefile`、跨平台归档与 tag 发布流程；Windows 资源文件改名为 `rsrc_windows_amd64.syso`。
+- **v2.2.1** — 新增 `tra config` 分步配置向导：服务商预设、Base URL/模型/key 引导输入、密钥密码模式、已有 key 保留/清除、源/目标/界面语言设置、保存前校验；修复 `tra config` 与配置子命令的分发。
+- **v2.2.0** — 翻译统一为 AI 后端；默认智谱 BigModel GLM-5.3-Flash，支持内置默认 key；新增 `cache` 子命令、隐藏密钥输入、环境变量覆盖；修复文件翻译缩进/尾空行/请求放大、CLI 多余空行、`-f -o` 解析、缓存 LRU/模型隔离/原子写、TUI 进度污染与 shell 输出上限；补充大量测试与安装包元数据。
 - **v2.1.0** — 箭头语法、长文本分块、AI 后端与省 token 策略完善。
 - **v2.0.0** — 移除 Wails 桌面壳与 Vue 前端，回归 CLI + TUI；新增 `-f`、`->`、中/英/日界面。
 - **v1.x** — 早期 GUI / 多后端版本。
