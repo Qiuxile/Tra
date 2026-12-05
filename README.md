@@ -82,7 +82,7 @@ $ tra
 | Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` |
 | Windows x64 | `Tra_v2.2.2_Setup.exe` | 安装包（如发布页提供） |
 
-Linux / macOS 示例（以 `v2.2.2` 的 amd64 为例；ARM64 把文件名中的 `amd64` 换成 `arm64`）：
+Linux / macOS 示例（以 Linux amd64 为例；macOS 把 `linux` 换成 `darwin`，ARM64 再把 `amd64` 换成 `arm64`）：
 
 ```bash
 tmp=$(mktemp -d) && cd "$tmp"
