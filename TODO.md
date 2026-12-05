@@ -1,4 +1,4 @@
-# Tra 开发路线 (v2.2.3+ CLI/TUI)
+# Tra 开发路线 (v2.2.4+ CLI/TUI)
 
 > 项目为纯终端形态：Go CLI + bubbletea TUI，翻译统一走 AI 后端，无 GUI/Web 依赖。
 
@@ -34,6 +34,11 @@
 ### v2.2.1
 - [x] `tra config` 分步配置向导（服务商/连接/偏好/确认）
 - [x] 配置向导密钥密码模式、已有 key 保留/清除、保存前校验
+
+### v2.2.4
+- [x] Windows 便携版 `install.bat` / `uninstall.bat`：用户级/全用户安装、PATH 增删、桌面快捷方式、`/purge`
+- [x] `make archives` 将两个 bat 脚本打进 Windows zip
+- [x] README 补充 Windows 安装脚本用法与打包说明
 
 ### v2.2.3
 - [x] README 安装与上手优化：预编译下载/校验、PATH/卸载、macOS Gatekeeper 提示

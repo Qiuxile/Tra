@@ -67,7 +67,7 @@ $ tra
 
 ## 安装
 
-支持 Windows / Linux / macOS；Linux 与 macOS 提供 amd64 / arm64，Windows 提供 x64。官方预编译包为单个静态二进制，优先推荐。
+支持 Windows / Linux / macOS；Linux 与 macOS 提供 amd64 / arm64，Windows 提供 x64。官方预编译包提供单个静态二进制（Windows zip 另含安装脚本与文档），优先推荐。
 
 ### 预编译二进制（推荐）
 
@@ -79,14 +79,14 @@ $ tra
 | Linux ARM64 | `tra-linux-arm64.tar.gz` | ARM 服务器、树莓派等 |
 | macOS Intel | `tra-darwin-amd64.tar.gz` | Intel 芯片 |
 | macOS Apple Silicon | `tra-darwin-arm64.tar.gz` | M1/M2/M3/M4 |
-| Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` |
-| Windows x64 | `Tra_v2.2.3_Setup.exe` | 安装包（如发布页提供） |
+| Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` + 安装脚本 |
+| Windows x64 | `Tra_v2.2.4_Setup.exe` | 可选安装包（需自行用 Inno Setup 构建） |
 
 Linux / macOS 示例（以 Linux amd64 为例；macOS 把 `linux` 换成 `darwin`，ARM64 再把 `amd64` 换成 `arm64`）：
 
 ```bash
 tmp=$(mktemp -d) && cd "$tmp"
-base=https://github.com/Qiuxile/Tra/releases/download/v2.2.3
+base=https://github.com/Qiuxile/Tra/releases/download/v2.2.4
 curl -LO "$base/tra-linux-amd64.tar.gz"
 curl -LO "$base/checksums.txt"
 # 可选校验（Linux 用 sha256sum，macOS 用 shasum）
@@ -102,11 +102,11 @@ sudo install -m 0755 tra /usr/local/bin/tra
 # mkdir -p ~/.local/bin && install -m 0755 tra ~/.local/bin/tra
 ```
 
-Windows：解压 zip 后把 `tra.exe` 放到任意目录并加入 `PATH`；或运行安装包，按向导选择桌面/开始菜单/PATH。
+Windows：解压 zip 后运行 `install.bat`（见下节）；也可手动把 `tra.exe` 放到任意目录并加入 `PATH`。`Tra_v2.2.4_Setup.exe` 不在官方 Release 中，需要时按“Windows 安装包”一节自行构建。
 
 ### Windows 便携版安装脚本
 
-Windows zip 还包含 `install.bat` 和 `uninstall.bat`（源码位于 `packaging/windows/`），解压后可直接运行：
+Windows zip 内含 `install.bat` 和 `uninstall.bat`（源码位于 `packaging/windows/`），解压后可直接运行：
 
 ```bat
 install.bat                    # 默认装到 %LOCALAPPDATA%\Programs\Tra，并加入用户 PATH
@@ -118,8 +118,6 @@ uninstall.bat                  # 卸载；/purge 同时删除配置和缓存
 ```
 
 `/quiet` 用于无人值守。除安装文件外，脚本只修改 `PATH`，不写启动项；`/machine` 需要管理员权限。运行 `install.bat /?` 或 `uninstall.bat /?` 查看全部参数。
-
-> 当前已发布的 v2.2.3 zip 在脚本加入前构建，不含这两个文件；从源码执行 `make archives` 或使用下一版 Release 的 zip 即可获得。也可以把仓库中的两个 `.bat` 与 `tra.exe` 放在同一目录直接运行。
 
 > **macOS 提示**：二进制未做 Apple 公证。若从浏览器下载后首次运行被 Gatekeeper 拦截，执行 `xattr -d com.apple.quarantine ./tra` 再运行。
 
@@ -157,7 +155,7 @@ make build-windows
 iscc packaging\windows\setup.iss
 ```
 
-产物为 `dist/Tra_v2.2.3_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
+产物为 `dist/Tra_v2.2.4_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
 
 ### 加入 PATH
 
@@ -859,10 +857,10 @@ go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
 带版本信息与内置默认 key：
 
 ```bash
-make build VERSION=2.2.3
+make build VERSION=2.2.4
 # 或者手动指定 ldflags：
 go build -trimpath -ldflags \
-  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.3 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
+  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.4 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
   -o bin/tra ./cmd/tra
 ```
 
@@ -925,7 +923,7 @@ tra cache stats
 
 ```powershell
 make build-windows
-# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.3" -o dist\Tra.exe ./cmd/tra
+# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.4" -o dist\Tra.exe ./cmd/tra
 ```
 
 2. 用 Inno Setup 编译：
@@ -961,8 +959,8 @@ make archives
 推送 `v*` tag 会触发 `.github/workflows/release.yml`：运行测试、`make archives`，并用 `gh release create` 上传所有归档和校验和。
 
 ```bash
-git tag v2.2.3
-git push origin v2.2.3
+git tag v2.2.4
+git push origin v2.2.4
 ```
 
 ### 发布检查清单
@@ -1067,6 +1065,7 @@ tra 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该�
 
 ## 历史
 
+- **v2.2.4** — Windows 便携包新增 `install.bat` / `uninstall.bat`：用户级/全用户安装、PATH 增删、桌面快捷方式、卸载与 `/purge`；`make archives` 将脚本打进 Windows zip。
 - **v2.2.3** — README 安装与上手优化：补充预编译下载/校验、PATH/卸载、macOS Gatekeeper 提示；修正归档标题、词典数量与发布检查清单。
 - **v2.2.2** — 项目更名为 **Tra**：命令改为 `tra`，模块路径 `github.com/Qiuxile/Tra`，配置目录改为 `Tra`，环境变量改为 `TRA_API_KEY`；目录重构为 `cmd/tra` + `internal/{cli,tui,tra}`；Linux 适配（`$SHELL`、进程组取消、路径语义）；新增 `Makefile`、跨平台归档与 tag 发布流程；Windows 资源文件改名为 `rsrc_windows_amd64.syso`。
 - **v2.2.1** — 新增 `tra config` 分步配置向导：服务商预设、Base URL/模型/key 引导输入、密钥密码模式、已有 key 保留/清除、源/目标/界面语言设置、保存前校验；修复 `tra config` 与配置子命令的分发。
