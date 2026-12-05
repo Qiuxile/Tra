@@ -291,7 +291,7 @@ def terminal(layer: Image.Image, ctx: Ctx, box, title: str) -> tuple[int, int, i
     text(d, (x1 - 24, y0 + th // 2), "×", f_mono(ctx.fs(18)), DIM, anchor="rm")
     # thin status strip keeps the window from feeling bottom-heavy
     d.line((x0 + 24, y1 - 40, x1 - 24, y1 - 40), fill=a(BORDER, 130), width=1)
-    text(d, (x0 + 24, y1 - 30), "tra 2.2.2", f_mono(ctx.fs(13)), (72, 88, 112))
+    text(d, (x0 + 24, y1 - 30), "tra 2.2.3", f_mono(ctx.fs(13)), (72, 88, 112))
     text(d, (x1 - 24, y1 - 30), "UTF-8", f_mono(ctx.fs(13)), (72, 88, 112), anchor="ra")
     return x0 + 32, y0 + th + 30, x1 - x0 - 64, y1 - y0 - th - 52
 
@@ -367,7 +367,7 @@ def scene_intro(layer, ctx: Ctx, t: float):
     text(d, (cx, ty + ctx.fs(118)), "终端里的 AI 翻译器", f_zhb(ctx.fs(38)), (198, 230, 240), anchor="ma", alpha=int(255 * p))
     text(d, (cx, ty + ctx.fs(172)), "CLI + TUI  ·  纯 Go  ·  默认 AI 接口", f_zh(ctx.fs(21)), MUTED, anchor="ma", alpha=int(230 * p))
     # version chip, centered using its measured width
-    lbl = "v2.2.2"
+    lbl = "v2.2.3"
     cw = int(text_w(d, lbl, f_zhb(ctx.fs(19)))) + 28
     chip(layer, ctx, (cx - cw // 2, ty + ctx.fs(220)), lbl, fg=ACCENT, bg=(20, 42, 50), alpha=int(210 * p))
 
@@ -640,9 +640,9 @@ def scene_install(layer, ctx: Ctx, t: float):
     if typed == len(cmd):
         draw_check(d, x, y + fs * 2.1, fs)
         text(d, (x + fs * 1.4, y + fs * 2.2), "installed", f_mono(fs), GREEN)
-        text(d, (x + fs * 1.4, y + fs * 3.5), "Tra v2.2.2  ·  Windows installer available", f_mono(fs - 7), MUTED)
+        text(d, (x + fs * 1.4, y + fs * 3.5), "Tra v2.2.3  ·  Windows build available", f_mono(fs - 7), MUTED)
     text(d, (ctx.cx, (ctx.h - 240) if ctx.land else 1260), "github.com/Qiuxile/Tra", f_mono(ctx.fs(24)), ACCENT, anchor="ma")
-    caption(layer, ctx, "安装只要一行", "或使用 Windows 安装包", t, 0.5)
+    caption(layer, ctx, "安装只要一行", "或下载 Windows 构建", t, 0.5)
 
 
 def scene_end(layer, ctx: Ctx, t: float):

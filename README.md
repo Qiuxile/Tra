@@ -80,13 +80,13 @@ $ tra
 | macOS Intel | `tra-darwin-amd64.tar.gz` | Intel 芯片 |
 | macOS Apple Silicon | `tra-darwin-arm64.tar.gz` | M1/M2/M3/M4 |
 | Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` |
-| Windows x64 | `Tra_v2.2.2_Setup.exe` | 安装包（如发布页提供） |
+| Windows x64 | `Tra_v2.2.3_Setup.exe` | 安装包（如发布页提供） |
 
 Linux / macOS 示例（以 Linux amd64 为例；macOS 把 `linux` 换成 `darwin`，ARM64 再把 `amd64` 换成 `arm64`）：
 
 ```bash
 tmp=$(mktemp -d) && cd "$tmp"
-base=https://github.com/Qiuxile/Tra/releases/download/v2.2.2
+base=https://github.com/Qiuxile/Tra/releases/download/v2.2.3
 curl -LO "$base/tra-linux-amd64.tar.gz"
 curl -LO "$base/checksums.txt"
 # 可选校验（Linux 用 sha256sum，macOS 用 shasum）
@@ -140,7 +140,7 @@ make build-windows
 iscc packaging\windows\setup.iss
 ```
 
-产物为 `dist/Tra_v2.2.2_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
+产物为 `dist/Tra_v2.2.3_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
 
 ### 加入 PATH
 
@@ -842,10 +842,10 @@ go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
 带版本信息与内置默认 key：
 
 ```bash
-make build VERSION=2.2.2
+make build VERSION=2.2.3
 # 或者手动指定 ldflags：
 go build -trimpath -ldflags \
-  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.2 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
+  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.3 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
   -o bin/tra ./cmd/tra
 ```
 
@@ -908,7 +908,7 @@ tra cache stats
 
 ```powershell
 make build-windows
-# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.2" -o dist\Tra.exe ./cmd/tra
+# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.3" -o dist\Tra.exe ./cmd/tra
 ```
 
 2. 用 Inno Setup 编译：
@@ -944,8 +944,8 @@ make archives
 推送 `v*` tag 会触发 `.github/workflows/release.yml`：运行测试、`make archives`，并用 `gh release create` 上传所有归档和校验和。
 
 ```bash
-git tag v2.2.2
-git push origin v2.2.2
+git tag v2.2.3
+git push origin v2.2.3
 ```
 
 ### 发布检查清单
@@ -1050,6 +1050,7 @@ tra 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该�
 
 ## 历史
 
+- **v2.2.3** — README 安装与上手优化：补充预编译下载/校验、PATH/卸载、macOS Gatekeeper 提示；修正归档标题、词典数量与发布检查清单。
 - **v2.2.2** — 项目更名为 **Tra**：命令改为 `tra`，模块路径 `github.com/Qiuxile/Tra`，配置目录改为 `Tra`，环境变量改为 `TRA_API_KEY`；目录重构为 `cmd/tra` + `internal/{cli,tui,tra}`；Linux 适配（`$SHELL`、进程组取消、路径语义）；新增 `Makefile`、跨平台归档与 tag 发布流程；Windows 资源文件改名为 `rsrc_windows_amd64.syso`。
 - **v2.2.1** — 新增 `tra config` 分步配置向导：服务商预设、Base URL/模型/key 引导输入、密钥密码模式、已有 key 保留/清除、源/目标/界面语言设置、保存前校验；修复 `tra config` 与配置子命令的分发。
 - **v2.2.0** — 翻译统一为 AI 后端；默认智谱 BigModel GLM-5.3-Flash，支持内置默认 key；新增 `cache` 子命令、隐藏密钥输入、环境变量覆盖；修复文件翻译缩进/尾空行/请求放大、CLI 多余空行、`-f -o` 解析、缓存 LRU/模型隔离/原子写、TUI 进度污染与 shell 输出上限；补充大量测试与安装包元数据。

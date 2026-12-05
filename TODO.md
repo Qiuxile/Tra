@@ -1,4 +1,4 @@
-# Tra 开发路线 (v2.2.2+ CLI/TUI)
+# Tra 开发路线 (v2.2.3+ CLI/TUI)
 
 > 项目为纯终端形态：Go CLI + bubbletea TUI，翻译统一走 AI 后端，无 GUI/Web 依赖。
 
@@ -34,6 +34,10 @@
 ### v2.2.1
 - [x] `tra config` 分步配置向导（服务商/连接/偏好/确认）
 - [x] 配置向导密钥密码模式、已有 key 保留/清除、保存前校验
+
+### v2.2.3
+- [x] README 安装与上手优化：预编译下载/校验、PATH/卸载、macOS Gatekeeper 提示
+- [x] 修正归档标题、词典数量、发布检查清单与安装示例平台说明
 
 ### v2.2.2
 - [x] 项目更名为 Tra：命令 `tra`、模块 `github.com/Qiuxile/Tra`、配置目录 `Tra`、环境变量 `TRA_API_KEY`
