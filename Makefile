@@ -12,6 +12,7 @@ MODULE   := github.com/Qiuxile/Tra
 GO       ?= go
 GOFLAGS  := -trimpath
 DIST     := dist
+UNIX_INSTALL := packaging/unix/install.sh
 BIN      := bin
 PREFIX   ?= /usr/local
 BINDIR   ?= $(PREFIX)/bin
@@ -72,15 +73,19 @@ archives: cross
 		rm -rf "$(DIST)/stage"; mkdir -p "$(DIST)/stage"; \
 		cp "$(DIST)/$$target" "$(DIST)/stage/tra"; \
 		cp README.md LICENSE "$(DIST)/stage/"; \
-		tar -czf "$(DIST)/$$target.tar.gz" -C "$(DIST)/stage" tra README.md LICENSE; \
+		cp "$(UNIX_INSTALL)" "$(DIST)/stage/install.sh"; \
+		chmod 0755 "$(DIST)/stage/install.sh"; \
+		tar -czf "$(DIST)/$$target.tar.gz" -C "$(DIST)/stage" tra install.sh README.md LICENSE; \
 	done
 	@rm -rf "$(DIST)/stage"; mkdir -p "$(DIST)/stage"
+	@cp "$(UNIX_INSTALL)" "$(DIST)/install.sh"
+	@chmod 0755 "$(DIST)/install.sh"
 	@cp "$(DIST)/tra-windows-amd64.exe" "$(DIST)/stage/tra.exe"
 	@cp README.md LICENSE "$(DIST)/stage/"
 	@cp packaging/windows/install.bat packaging/windows/uninstall.bat "$(DIST)/stage/"
 	@(cd "$(DIST)/stage" && zip -q ../tra-windows-amd64.zip tra.exe install.bat uninstall.bat README.md LICENSE)
 	@rm -rf "$(DIST)/stage"
-	@cd "$(DIST)" && $(SHA256SUM) *.tar.gz *.zip > checksums.txt
+	@cd "$(DIST)" && $(SHA256SUM) *.tar.gz *.zip install.sh > checksums.txt
 
 install: build
 	install -d "$(DESTDIR)$(BINDIR)"
