@@ -1,16 +1,16 @@
 ﻿; setup.iss -- Inno Setup script for Tra
-; Build first:  make build-windows   (or: go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.4" -o dist\Tra.exe ./cmd/tra)
+; Build first:  make build-windows   (or: go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.5" -o dist\Tra.exe ./cmd/tra)
 ; Then compile: iscc packaging\windows\setup.iss
 
 [Setup]
 AppId={{6F1C2B7A-3D4E-4F8A-9B21-7C5D0E9A4F13}
 AppName=Tra
-AppVersion=2.2.4
+AppVersion=2.2.5
 AppPublisher=Qiuxile
 AppPublisherURL=https://github.com/Qiuxile/Tra
 AppSupportURL=https://github.com/Qiuxile/Tra/issues
 AppUpdatesURL=https://github.com/Qiuxile/Tra/releases
-VersionInfoVersion=2.2.4
+VersionInfoVersion=2.2.5
 VersionInfoDescription=Tra Terminal Translator Setup
 VersionInfoCompany=Qiuxile
 VersionInfoCopyright=Copyright (c) 2026 Surile
@@ -22,7 +22,7 @@ SolidCompression=yes
 PrivilegesRequired=admin
 ChangesEnvironment=yes
 OutputDir=..\..\dist
-OutputBaseFilename=Tra_v2.2.4_Setup
+OutputBaseFilename=Tra_v2.2.5_Setup
 SetupIconFile=..\..\assets\Tra.ico
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

@@ -19,11 +19,11 @@ BINDIR   ?= $(PREFIX)/bin
 DESTDIR  ?=
 SHA256SUM ?= sha256sum
 
-# Prefer the current git tag (v2.2.4 -> 2.2.4); fall back to the source
+# Prefer the current git tag (v2.2.5 -> 2.2.5); fall back to the source
 # version when building outside a checkout.
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//')
 ifeq ($(strip $(VERSION)),)
-VERSION := 2.2.4
+VERSION := 2.2.5
 endif
 
 LDFLAGS := -s -w -X $(MODULE)/internal/tra.Version=$(VERSION)

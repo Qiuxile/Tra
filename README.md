@@ -67,7 +67,7 @@ $ tra
 
 ## 安装
 
-支持 Windows / Linux / macOS；Linux 与 macOS 提供 amd64 / arm64，Windows 提供 x64。官方预编译包提供单个静态二进制（Windows zip 另含安装脚本与文档），优先推荐。
+支持 Windows / Linux / macOS；Linux 与 macOS 提供 amd64 / arm64，Windows 提供 x64。官方预编译包提供单个静态二进制，并附安装脚本与文档，优先推荐。
 
 ### 预编译二进制（推荐）
 
@@ -80,13 +80,13 @@ $ tra
 | macOS Intel | `tra-darwin-amd64.tar.gz` | Intel 芯片 |
 | macOS Apple Silicon | `tra-darwin-arm64.tar.gz` | M1/M2/M3/M4 |
 | Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` + 安装脚本 |
-| Windows x64 | `Tra_v2.2.4_Setup.exe` | 可选安装包（需自行用 Inno Setup 构建） |
+| Windows x64 | `Tra_v2.2.5_Setup.exe` | 可选安装包（需自行用 Inno Setup 构建） |
 
 Linux / macOS 示例（以 Linux amd64 为例；macOS 把 `linux` 换成 `darwin`，ARM64 再把 `amd64` 换成 `arm64`）：
 
 ```bash
 tmp=$(mktemp -d) && cd "$tmp"
-base=https://github.com/Qiuxile/Tra/releases/download/v2.2.4
+base=https://github.com/Qiuxile/Tra/releases/download/v2.2.5
 curl -LO "$base/tra-linux-amd64.tar.gz"
 curl -LO "$base/checksums.txt"
 # 可选校验（Linux 用 sha256sum，macOS 用 shasum）
@@ -97,12 +97,35 @@ else
 fi
 
 tar -xzf tra-linux-amd64.tar.gz
-sudo install -m 0755 tra /usr/local/bin/tra
-# 没有 sudo 时：
-# mkdir -p ~/.local/bin && install -m 0755 tra ~/.local/bin/tra
+./install.sh          # 默认安装到 ~/.local/bin 并写入 PATH
+# 或手动安装：
+# sudo install -m 0755 tra /usr/local/bin/tra
 ```
 
-Windows：解压 zip 后运行 `install.bat`（见下节）；也可手动把 `tra.exe` 放到任意目录并加入 `PATH`。`Tra_v2.2.4_Setup.exe` 不在官方 Release 中，需要时按“Windows 安装包”一节自行构建。
+### Linux / macOS 安装脚本
+
+tar.gz 内附 `install.sh`（源码位于 `packaging/unix/`），默认安装到 `~/.local/bin` 并写入当前 shell 的 PATH 配置：
+
+```bash
+./install.sh                    # 用户级安装
+./install.sh --system           # 安装到 /usr/local/bin（必要时使用 sudo）
+./install.sh --prefix DIR       # 自定义前缀，安装到 DIR/bin
+./install.sh --no-path          # 不修改 PATH
+./install.sh --uninstall        # 卸载（使用与安装相同的 --prefix/--system）
+./install.sh --uninstall --purge  # 同时删除配置和缓存
+```
+
+也可以直接运行发布页上的脚本，自动下载对应平台的最新版本并校验 SHA-256：
+
+```bash
+curl -fsSL https://github.com/Qiuxile/Tra/releases/latest/download/install.sh | sh
+# 给管道中的脚本传参数：
+curl -fsSL https://github.com/Qiuxile/Tra/releases/latest/download/install.sh | sh -s -- --system
+```
+
+`--version 2.2.5` 可指定版本，`--from FILE` 安装本地二进制，`--no-verify` 跳过校验（不推荐）。运行 `./install.sh --help` 查看全部参数。
+
+Windows：解压 zip 后运行 `install.bat`（见下节）；也可手动把 `tra.exe` 放到任意目录并加入 `PATH`。`Tra_v2.2.5_Setup.exe` 不在官方 Release 中，需要时按“Windows 安装包”一节自行构建。
 
 ### Windows 便携版安装脚本
 
@@ -155,7 +178,7 @@ make build-windows
 iscc packaging\windows\setup.iss
 ```
 
-产物为 `dist/Tra_v2.2.4_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
+产物为 `dist/Tra_v2.2.5_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
 
 ### 加入 PATH
 
@@ -857,10 +880,10 @@ go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
 带版本信息与内置默认 key：
 
 ```bash
-make build VERSION=2.2.4
+make build VERSION=2.2.5
 # 或者手动指定 ldflags：
 go build -trimpath -ldflags \
-  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.4 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
+  "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.5 -X github.com/Qiuxile/Tra/internal/tra.DefaultAPIKey=sk-..." \
   -o bin/tra ./cmd/tra
 ```
 
@@ -923,7 +946,7 @@ tra cache stats
 
 ```powershell
 make build-windows
-# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.4" -o dist\Tra.exe ./cmd/tra
+# 或：go build -trimpath -ldflags "-s -w -X github.com/Qiuxile/Tra/internal/tra.Version=2.2.5" -o dist\Tra.exe ./cmd/tra
 ```
 
 2. 用 Inno Setup 编译：
@@ -949,18 +972,18 @@ iscc packaging\windows\setup.iss
 make archives
 # dist/tra-linux-amd64.tar.gz、tra-linux-arm64.tar.gz、
 # tra-darwin-amd64.tar.gz、tra-darwin-arm64.tar.gz、
-# tra-windows-amd64.zip、checksums.txt
+# tra-windows-amd64.zip、checksums.txt、install.sh
 ```
 
-每个归档内含平台二进制 `tra`（Windows 为 `tra.exe`）、`README.md` 和 `LICENSE`；Windows zip 另含 `install.bat`、`uninstall.bat`。`checksums.txt` 是 SHA-256 校验和。
+每个归档内含平台二进制 `tra`（Windows 为 `tra.exe`）、`README.md` 和 `LICENSE`；Linux / macOS tar.gz 另含 `install.sh`，Windows zip 另含 `install.bat`、`uninstall.bat`。`checksums.txt` 是 SHA-256 校验和，`dist/install.sh` 同时作为独立 Release 资产上传。
 
 ### 发布
 
-推送 `v*` tag 会触发 `.github/workflows/release.yml`：运行测试、`make archives`，并用 `gh release create` 上传所有归档和校验和。
+推送 `v*` tag 会触发 `.github/workflows/release.yml`：运行测试、`make archives`，并用 `gh release create` 上传所有归档、`install.sh` 和校验和。
 
 ```bash
-git tag v2.2.4
-git push origin v2.2.4
+git tag v2.2.5
+git push origin v2.2.5
 ```
 
 ### 发布检查清单
@@ -971,6 +994,7 @@ git push origin v2.2.4
 - [ ] `README` 的默认 API / 配置表已更新
 - [ ] `README` 安装示例中的版本号与 tag 一致
 - [ ] `LICENSE` 为 Apache-2.0，且归档中包含 `LICENSE` 与 `README.md`
+- [ ] Linux / macOS 归档与 Release 资产均含可执行的 `install.sh`
 - [ ] Windows 安装包用 `iscc` 实际编译过
 - [ ] 各平台二进制与归档在干净环境解压后可直接运行
 - [ ] 默认接口在“有 key / 无 key”两种情况下都手测过
@@ -1065,6 +1089,7 @@ tra 会先执行 `chcp 65001`。如果个别程序仍输出 GBK，需要在该�
 
 ## 历史
 
+- **v2.2.5** — Linux/macOS 新增 `install.sh`：用户级/系统级安装、PATH 写入与移除、SHA-256 校验、本地/在线安装、`--uninstall --purge`；`make archives` 将其打入 tar.gz，并作为独立 Release 资产上传。
 - **v2.2.4** — Windows 便携包新增 `install.bat` / `uninstall.bat`：用户级/全用户安装、PATH 增删、桌面快捷方式、卸载与 `/purge`；`make archives` 将脚本打进 Windows zip。
 - **v2.2.3** — README 安装与上手优化：补充预编译下载/校验、PATH/卸载、macOS Gatekeeper 提示；修正归档标题、词典数量与发布检查清单。
 - **v2.2.2** — 项目更名为 **Tra**：命令改为 `tra`，模块路径 `github.com/Qiuxile/Tra`，配置目录改为 `Tra`，环境变量改为 `TRA_API_KEY`；目录重构为 `cmd/tra` + `internal/{cli,tui,tra}`；Linux 适配（`$SHELL`、进程组取消、路径语义）；新增 `Makefile`、跨平台归档与 tag 发布流程；Windows 资源文件改名为 `rsrc_windows_amd64.syso`。
