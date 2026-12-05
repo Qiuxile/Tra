@@ -1,8 +1,13 @@
 # Tra
 
+[![CI](https://github.com/Qiuxile/Tra/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Qiuxile/Tra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Qiuxile/Tra?sort=semver)](https://github.com/Qiuxile/Tra/releases)
+[![License](https://img.shields.io/github/license/Qiuxile/Tra)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+
 > 一个简单、快速的终端 AI 翻译工具。**CLI + TUI** 双形态，纯 Go，无桌面/Web 依赖。
 >
-> 翻译只走 AI 后端：默认使用智谱 BigModel（GLM-5.3-Flash）的 OpenAI 兼容接口，填入默认 key 后开箱即用；也可以切换到 DeepSeek、OpenAI 或任意兼容服务。
+> 在线翻译统一走 OpenAI 兼容接口：默认智谱 BigModel（GLM-5.3-Flash，`glm-5.3-flash`），支持构建时注入默认 key（官方 Release 默认不含）；也可以切换到 DeepSeek、OpenAI 或本地模型。离线时使用缓存与内置词典。
 
 ```console
 $ tra "Hello, world!"
@@ -21,9 +26,9 @@ $ tra
 
 ## 目录
 
-- [快速开始](#快速开始)
 - [特性](#特性)
 - [安装](#安装)
+- [快速开始](#快速开始)
 - [CLI 使用](#cli-使用)
 - [默认 AI 接口](#默认-ai-接口)
 - [切换到自己的服务商](#切换到自己的服务商)
@@ -43,70 +48,10 @@ $ tra
 
 ---
 
-## 快速开始
-
-### 1. 编译
-
-```bash
-# 需要 Go 1.26+
-make build          # 产物：bin/tra（Windows 为 bin/tra.exe）
-# 不使用 make 时：
-go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
-```
-
-Linux / macOS 下运行 `./bin/tra`，Windows 下运行 `bin\tra.exe`。也可以 `make install` 安装到 `$(PREFIX)/bin`（默认 `/usr/local/bin`）。
-
-### 2. 直接翻译
-
-```bash
-tra "Hello, world!"        # 英 → 中
-tra 你好 -> en              # 自动识别源语言，译成英文，仅本次生效
-tra                        # 无参数：进入交互式 TUI
-```
-
-默认后端是智谱 BigModel 的 OpenAI 兼容接口（`glm-5.3-flash`），需要 API key。key 可以来自内置默认 key、`config.json` 或环境变量；详见[默认 AI 接口](#默认-ai-接口)。
-
-### 3. 配置 key（源码构建时必填）
-
-发布版可以内置默认 key，源码构建默认不带 key，需要先配置：
-
-```bash
-tra config                          # 交互式向导（推荐）
-# 或直接设置
-tra config set api_key sk-xxxxxxxxxxxxxxxx
-```
-
-`tra config` 会依次引导选择服务商、填写地址/模型/key、设置语言；key 输入框使用密码模式，不会明文回显。
-
-默认地址已经是智谱 BigModel：
-
-```text
-https://open.bigmodel.cn/api/paas/v4
-glm-5.3-flash
-```
-
-如果要换服务商：
-
-```bash
-tra config set ai_base_url https://api.deepseek.com/v1
-tra config set ai_model deepseek-flash
-tra config set api_key sk-xxxxxxxxxxxxxxxx
-```
-
-或者用环境变量，不把密钥写进配置文件：
-
-```bash
-TRA_API_KEY=sk-xxx tra "hello world"
-```
-
-优先级：环境变量 > 配置文件 > 内置默认 key。内置默认 key 只用于开箱即用，建议发布时通过 ldflags 注入，而不是提交明文。
-
----
-
 ## 特性
 
-- **纯 AI 翻译** — 翻译统一走 OpenAI 兼容接口，默认智谱 BigModel（GLM-5.3-Flash）。
-- **开箱即用** — 内置默认 key（发布时注入）或用户 key 均可；无 key 时可用 `-o` 离线。
+- **纯 AI 翻译** — 在线翻译统一走 OpenAI 兼容接口，默认智谱 BigModel（`glm-5.3-flash`）。
+- **开箱即用** — 单个可执行文件，配置一次 key 即可使用；也支持构建时注入默认 key。无 key 时可用 `-o` 离线。
 - **配置向导** — `tra config` 分步引导选择服务商、填写 key、设置语言。
 - **CLI 友好** — 输出干净，适合管道、脚本和 `$(...)`；支持 stdin。
 - **TUI** — 左右布局、多行输入、译文滚动、语言切换、内建系统命令行。
@@ -115,56 +60,174 @@ TRA_API_KEY=sk-xxx tra "hello world"
 - **可靠的缓存** — 真正 LRU、按模型/服务商隔离、原子写盘、可手动清理。
 - **离线可用** — 缓存 + 内置英中词典，完全不联网。
 - **多语言界面** — 中文 / English / 日本語。
-- **跨平台** — Windows / Linux / macOS，纯 Go 依赖。
+- **跨平台** — Windows / Linux / macOS，单个可执行文件；官方预编译包为静态二进制，无运行时依赖。
 - **可脚本化** — 明确的退出码、`--` 结束选项解析、`-o` 离线模式。
 
 ---
 
 ## 安装
 
-### 从源码
+支持 Windows / Linux / macOS；Linux 与 macOS 提供 amd64 / arm64，Windows 提供 x64。官方预编译包为单个静态二进制，优先推荐。
+
+### 预编译二进制（推荐）
+
+从 [Releases](https://github.com/Qiuxile/Tra/releases) 下载对应压缩包：
+
+| 平台 | 文件 | 说明 |
+|---|---|---|
+| Linux x86_64 | `tra-linux-amd64.tar.gz` | 大多数服务器与桌面 |
+| Linux ARM64 | `tra-linux-arm64.tar.gz` | ARM 服务器、树莓派等 |
+| macOS Intel | `tra-darwin-amd64.tar.gz` | Intel 芯片 |
+| macOS Apple Silicon | `tra-darwin-arm64.tar.gz` | M1/M2/M3/M4 |
+| Windows x64 | `tra-windows-amd64.zip` | 便携版 `tra.exe` |
+| Windows x64 | `Tra_v2.2.2_Setup.exe` | 安装包（如发布页提供） |
+
+Linux / macOS 示例（以 `v2.2.2` 的 amd64 为例；ARM64 把文件名中的 `amd64` 换成 `arm64`）：
 
 ```bash
-git clone https://github.com/Qiuxile/Tra.git
-cd Tra
-make build
+tmp=$(mktemp -d) && cd "$tmp"
+base=https://github.com/Qiuxile/Tra/releases/download/v2.2.2
+curl -LO "$base/tra-linux-amd64.tar.gz"
+curl -LO "$base/checksums.txt"
+# 可选校验（Linux 用 sha256sum，macOS 用 shasum）
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum -c checksums.txt --ignore-missing
+else
+  shasum -a 256 -c checksums.txt --ignore-missing
+fi
+
+tar -xzf tra-linux-amd64.tar.gz
+sudo install -m 0755 tra /usr/local/bin/tra
+# 没有 sudo 时：
+# mkdir -p ~/.local/bin && install -m 0755 tra ~/.local/bin/tra
 ```
 
-### Linux / macOS
+Windows：解压 zip 后把 `tra.exe` 放到任意目录并加入 `PATH`；或运行安装包，按向导选择桌面/开始菜单/PATH。
 
-```bash
-# 安装到 /usr/local/bin
-sudo make install
-
-# 或者安装到用户目录（无需 sudo）
-make install PREFIX="$HOME/.local"
-
-# 只构建、不安装
-make build && ./bin/tra "Hello, world!"
-```
-
-发布页提供 `tra-linux-amd64`、`tra-linux-arm64`、`tra-darwin-amd64`、`tra-darwin-arm64` 的 tar.gz 包（内含 `tra`、`README.md`、`LICENSE`）以及 `checksums.txt`。打包后可执行文件名为 `tra`，解压后 `chmod +x tra`，放到 `PATH` 即可。
+> **macOS 提示**：二进制未做 Apple 公证。若从浏览器下载后首次运行被 Gatekeeper 拦截，执行 `xattr -d com.apple.quarantine ./tra` 再运行。
 
 ### `go install`
+
+需要 Go 1.26+，会安装到 `$(go env GOPATH)/bin`：
 
 ```bash
 go install github.com/Qiuxile/Tra/cmd/tra@latest
 ```
 
-### Windows 安装包
+### 从源码
 
-仓库里的 `packaging/windows/setup.iss` 是 Inno Setup 脚本。先用 `make build-windows` 生成 `dist\Tra.exe`，再编译安装包：
+```bash
+git clone https://github.com/Qiuxile/Tra.git
+cd Tra
+
+make build                            # 产物：bin/tra
+sudo make install                     # 安装到 /usr/local/bin
+make install PREFIX="$HOME/.local"    # 安装到用户目录，无需 sudo
+```
+
+如果只构建不安装，后续命令中的 `tra` 用 `./bin/tra` 代替。不使用 make：
+
+```bash
+go build -trimpath -ldflags "-s -w" -o bin/tra ./cmd/tra
+```
+
+### Windows 安装包（自行编译）
+
+仓库提供 [packaging/windows/setup.iss](packaging/windows/setup.iss)。在 Windows 上：
 
 ```powershell
 make build-windows
 iscc packaging\windows\setup.iss
 ```
 
-产物为 `dist/Tra_v2.2.2_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。
+产物为 `dist/Tra_v2.2.2_Setup.exe`，会把 `tra.exe` 安装到 `Program Files\Tra`，并按任务选择加入 `PATH`。也可以在任意平台先 `make build-windows` 生成 `dist/Tra.exe`，再拿到 Windows 上编译安装包。
 
 ### 加入 PATH
 
-把 `tra` / `tra.exe` 所在目录加入系统 `PATH`，即可在任意位置运行。
+安装到 `/usr/local/bin` 或 `~/.local/bin` 后，先确认是否已经在 `PATH` 中：
+
+```bash
+tra -version
+```
+
+若提示找不到命令，把二进制目录加入 `PATH`：
+
+```bash
+# Linux / macOS（bash；zsh 用 ~/.zshrc）
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+```powershell
+# Windows PowerShell：把 C:\Tools\Tra 换成实际目录
+$p = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$p;C:\Tools\Tra", "User")
+```
+
+重新打开终端后生效。脚本中也可以直接使用绝对路径，不依赖 `PATH`。
+
+### 卸载
+
+```bash
+# Linux / macOS：删除二进制
+sudo rm -f /usr/local/bin/tra
+# 无 sudo 安装的删 ~/.local/bin/tra
+# go install 安装的删 "$(go env GOPATH)/bin/tra"
+
+# 配置与缓存（可选）
+rm -rf ~/.config/Tra                              # Linux
+rm -rf ~/Library/Application\ Support/Tra        # macOS
+```
+
+Windows 安装包版本通过“设置 → 应用”卸载；便携版删除 `tra.exe` 和 `%APPDATA%\Tra` 即可。
+
+---
+
+## 快速开始
+
+### 1. 配置 API key
+
+官方 Release 默认不含 key；首次使用、源码构建或切换服务商时，先配置（若使用注入了 `DefaultAPIKey` 的定制构建可跳过）：
+
+```bash
+tra config                                  # 交互式向导（推荐）
+tra config set api_key sk-xxxxxxxxxxxxxxxx  # 直接写入配置文件
+TRA_API_KEY=sk-xxx tra "hello"              # 或只对本次命令生效
+```
+
+优先级：环境变量 > `config.json` > 内置默认 key。默认地址与模型：
+
+```text
+https://open.bigmodel.cn/api/paas/v4
+glm-5.3-flash
+```
+
+换成 DeepSeek 的示例：
+
+```bash
+tra config set ai_base_url https://api.deepseek.com/v1
+tra config set ai_model deepseek-flash
+tra config set api_key sk-xxxxxxxxxxxxxxxx
+```
+
+更多服务商见[切换到自己的服务商](#切换到自己的服务商)。
+
+### 2. 开始翻译
+
+```bash
+tra "Hello, world!"     # 英 → 中
+tra 你好 -> en           # 自动识别源语言；只对本次执行生效
+echo "hello" | tra       # 管道输入
+tra -o "hello"           # 强制离线
+```
+
+### 3. 进入 TUI
+
+```bash
+tra                      # 无参数且 stdin/stdout 都是终端时进入 TUI
+tra tui                  # 显式启动
+```
+
+更多用法见 [CLI 使用](#cli-使用) 和 [TUI 使用](#tui-使用)。
 
 ---
 
@@ -561,7 +624,7 @@ tra -o -f docs/en.md
 离线模式使用两层机制：
 
 1. **翻译缓存**：在线翻译过的内容会落盘，离线时可直接命中。
-2. **内置英中词典**：约 460 个常用英文词/短语，支持精确短语和逐词翻译。
+2. **内置英中词典**：约 470 个常用英文词/短语，支持精确短语和逐词翻译。
 
 词典是“应急”级别：
 
@@ -865,7 +928,7 @@ iscc packaging\windows\setup.iss
 
 脚本中的相对路径以 `packaging/windows/` 为基准：二进制来自 `dist/Tra.exe`，图标来自 `assets/Tra.ico`，安装包输出到 `dist/`。
 
-### Linux / macOS 归档
+### 跨平台归档
 
 ```bash
 make archives
@@ -891,10 +954,11 @@ git push origin v2.2.2
 - [ ] `go test -race ./...` 通过
 - [ ] `tra -version`、`packaging/windows/setup.iss` 的 `AppVersion`、git tag 一致
 - [ ] `README` 的默认 API / 配置表已更新
-- [ ] `LICENSE` 与 `app.license` 都是 Apache-2.0
+- [ ] `README` 安装示例中的版本号与 tag 一致
+- [ ] `LICENSE` 为 Apache-2.0，且归档中包含 `LICENSE` 与 `README.md`
 - [ ] Windows 安装包用 `iscc` 实际编译过
-- [ ] Linux / macOS 二进制与归档在干净环境解压后可直接运行
-- [ ] 默认接口和自带 key 两条路径都手测过
+- [ ] 各平台二进制与归档在干净环境解压后可直接运行
+- [ ] 默认接口在“有 key / 无 key”两种情况下都手测过
 - [ ] 不把 `dist/`、`Output/`、缓存、密钥提交进仓库
 
 ---
