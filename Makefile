@@ -77,7 +77,8 @@ archives: cross
 	@rm -rf "$(DIST)/stage"; mkdir -p "$(DIST)/stage"
 	@cp "$(DIST)/tra-windows-amd64.exe" "$(DIST)/stage/tra.exe"
 	@cp README.md LICENSE "$(DIST)/stage/"
-	@(cd "$(DIST)/stage" && zip -q ../tra-windows-amd64.zip tra.exe README.md LICENSE)
+	@cp packaging/windows/install.bat packaging/windows/uninstall.bat "$(DIST)/stage/"
+	@(cd "$(DIST)/stage" && zip -q ../tra-windows-amd64.zip tra.exe install.bat uninstall.bat README.md LICENSE)
 	@rm -rf "$(DIST)/stage"
 	@cd "$(DIST)" && $(SHA256SUM) *.tar.gz *.zip > checksums.txt
 

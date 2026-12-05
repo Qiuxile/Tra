@@ -104,6 +104,23 @@ sudo install -m 0755 tra /usr/local/bin/tra
 
 Windows：解压 zip 后把 `tra.exe` 放到任意目录并加入 `PATH`；或运行安装包，按向导选择桌面/开始菜单/PATH。
 
+### Windows 便携版安装脚本
+
+Windows zip 还包含 `install.bat` 和 `uninstall.bat`（源码位于 `packaging/windows/`），解压后可直接运行：
+
+```bat
+install.bat                    # 默认装到 %LOCALAPPDATA%\Programs\Tra，并加入用户 PATH
+install.bat /desktop           # 同时创建桌面快捷方式
+install.bat /machine           # 所有用户装到 %ProgramFiles%\Tra（需管理员）
+install.bat /dir D:\Tools\Tra  # 自定义目录
+install.bat /nopath            # 不修改 PATH
+uninstall.bat                  # 卸载；/purge 同时删除配置和缓存
+```
+
+`/quiet` 用于无人值守。除安装文件外，脚本只修改 `PATH`，不写启动项；`/machine` 需要管理员权限。运行 `install.bat /?` 或 `uninstall.bat /?` 查看全部参数。
+
+> 当前已发布的 v2.2.3 zip 在脚本加入前构建，不含这两个文件；从源码执行 `make archives` 或使用下一版 Release 的 zip 即可获得。也可以把仓库中的两个 `.bat` 与 `tra.exe` 放在同一目录直接运行。
+
 > **macOS 提示**：二进制未做 Apple 公证。若从浏览器下载后首次运行被 Gatekeeper 拦截，执行 `xattr -d com.apple.quarantine ./tra` 再运行。
 
 ### `go install`
@@ -937,7 +954,7 @@ make archives
 # tra-windows-amd64.zip、checksums.txt
 ```
 
-每个归档内含平台二进制 `tra`（Windows 为 `tra.exe`）、`README.md` 和 `LICENSE`。`checksums.txt` 是 SHA-256 校验和。
+每个归档内含平台二进制 `tra`（Windows 为 `tra.exe`）、`README.md` 和 `LICENSE`；Windows zip 另含 `install.bat`、`uninstall.bat`。`checksums.txt` 是 SHA-256 校验和。
 
 ### 发布
 
